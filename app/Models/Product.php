@@ -9,6 +9,8 @@ class Product extends Model
 {
     use HasFactory;
 
+    protected $table = 'products';
+
     // Columnas autorizadas para asignación masiva (CREATE y UPDATE)
     protected $fillable = [
         'nombre',
@@ -25,8 +27,21 @@ class Product extends Model
         'disponible' => 'boolean',
     ];
 
-    //Relación muchos a muchos con Order
-    public function orders(){
-        return $this->belongsToMany(Order::class)->withPivot('cantidad', 'precio_unitario')->withTimestamps();
+    /**
+     * Relación uno a muchos (Inversa): Un producto pertenece a una categoría.
+     */
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Relación muchos a muchos con Order (Pedidos).
+     */
+    public function orders()
+    {
+        return $this->belongsToMany(Order::class)
+                    ->withPivot('cantidad', 'precio_unitario')
+                    ->withTimestamps();
     }
 }

@@ -4,75 +4,54 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
-use App\Http\Requests\StoreProductRequest;
-use App\Http\Requests\UpdateProductRequest;
-use App\Http\Resources\ProductResource;
-use App\Http\Resources\ProductCollection;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    /**
-     * READ (Todos): Muestra el menú completo de Pimos ordenado por categoría y nombre.
-     */
+    // Nota: Eliminamos el constructor con $this->middleware() para evitar el error 500.
+
     public function index()
     {
-        $products = Product::orderBy('categoria', 'asc')
-                           ->orderBy('nombre', 'asc')
-                           ->get();
-
-        return new ProductCollection($products);
+        return response()->json(Product::with('category')->get(), 200);
     }
 
-    /**
-     * CREATE: Registra un nuevo platillo usando StoreProductRequest.
-     */
-    public function store(StoreProductRequest $request): JsonResponse
+    public function show(Product $product)
     {
-        // Los datos ya vienen validados automáticamente por StoreProductRequest
-        $product = Product::create($request->validated());
+        return response()->json($product->load('category'), 200);
+    }
+
+    public function store(Request $request)
+    {
+      $validated = $request->validate([
+    'nombre' => 'required|string|max:255',
+    'descripcion' => 'required|string',
+    'precio' => 'required|numeric',
+    'categoria' => 'required|string'
+]);
+        $product = Product::create($validated);
 
         return response()->json([
-            'status'  => 'success',
-            'message' => 'Platillo agregado al menú de Pimos exitosamente.',
-            'data'    => new ProductResource($product)
+            'message' => 'Platillo creado exitosamente en Pimos',
+            'data' => $product
         ], 201);
     }
 
-    /**
-     * READ (Uno solo): Muestra los detalles de un platillo específico por su ID.
-     */
-    public function show(Product $product)
+    public function update(Request $request, Product $product)
     {
-        return new ProductResource($product);
-    }
-
-    /**
-     * UPDATE: Modifica un platillo usando UpdateProductRequest.
-     */
-    public function update(UpdateProductRequest $request, Product $product): JsonResponse
-    {
-        // Los datos ya vienen validados por UpdateProductRequest
-        $product->update($request->validated());
+        $product->update($request->all());
 
         return response()->json([
-            'status'  => 'success',
-            'message' => 'Platillo actualizado correctamente.',
-            'data'    => new ProductResource($product)
+            'message' => 'Platillo actualizado correctamente',
+            'data' => $product
         ], 200);
     }
 
-    /**
-     * DELETE: Elimina un platillo del catálogo de Pimos.
-     */
-    public function destroy(Product $product): JsonResponse
+    public function destroy(Product $product)
     {
-        $deletedName = $product->nombre;
         $product->delete();
 
         return response()->json([
-            'status'  => 'success',
-            'message' => "El platillo '{$deletedName}' fue eliminado del menú de Pimos."
+            'message' => 'Platillo eliminado del sistema'
         ], 200);
     }
 }

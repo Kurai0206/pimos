@@ -3,23 +3,40 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles; // Trait requerido para roles y permisos
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    /** @use HasFactory<\Database\Factories\UserFactory> */
+    use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
     /**
-     * Get the attributes that should be cast.
+     * Los atributos que son asignables masivamente.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+    ];
+
+    /**
+     * Los atributos que deben ocultarse para la serialización.
+     *
+     * @var array<int, string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Obtiene los atributos que deben ser casteados.
      *
      * @return array<string, string>
      */
@@ -31,11 +48,19 @@ class User extends Authenticatable
         ];
     }
 
-    public function addresses(){
-        return $this->hasMany(Adress::class);
+    /**
+     * Relación uno a muchos con direcciones (Corregido a Address::class).
+     */
+    public function addresses()
+    {
+        return $this->hasMany(Address::class);
     }
 
-    public function orders(){
+    /**
+     * Relación uno a muchos con órdenes.
+     */
+    public function orders()
+    {
         return $this->hasMany(Order::class);
     }
 }
