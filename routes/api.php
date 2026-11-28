@@ -1,20 +1,23 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProductController;
-use App\Http\Controllers\Api\AuthController; // <-- Importa tu nuevo controlador
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // Ruta pública de inicio de sesión para obtener el Token
-    Route::post('login', [AuthController::class, 'login']);
+    // Respuesta preflight CORS para rutas de la API
+    Route::options('/{any}', function () {
+        return response()->noContent();
+    })->where('any', '.*');
 
-    // Rutas públicas (lectura del menú)
-    Route::get('products/available', [ProductController::class, 'getAvailableProducts']);
-    Route::get('products', [ProductController::class, 'index']);
-    Route::get('products/{product}', [ProductController::class, 'show']);
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/products', [ProductController::class, 'index']);
+    Route::get('/products/{product}', [ProductController::class, 'show']);
 
-    // Rutas protegidas con Sanctum y permisos de Spatie (Administradores)
-    Route::middleware(['auth:sanctum', 'permission:products.create'])->post('products', [ProductController::class, 'store']);
-    Route::middleware(['auth:sanctum', 'permission:products.edit'])->put('products/{product}', [ProductController::class, 'update']);
-    Route::middleware(['auth:sanctum', 'permission:products.destroy'])->delete('products/{product}', [ProductController::class, 'destroy']);
+    Route::middleware(['auth:sanctum'])->group(function () {
+        Route::post('/products', [ProductController::class, 'store']);
+        Route::put('/products/{product}', [ProductController::class, 'update']);
+        Route::patch('/products/{product}', [ProductController::class, 'update']);
+        Route::delete('/products/{product}', [ProductController::class, 'destroy']);
+    });
 });

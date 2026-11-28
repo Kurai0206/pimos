@@ -25,8 +25,8 @@ class DatabaseSeeder extends Seeder
 
         // 2. Crear tu usuario administrador principal con su rol asignado
         $admin = User::factory()->create([
-            'name' => 'Kurai Admin',
-            'email' => 'kurai@pimos.com',
+            'name' => 'Admin',
+            'email' => 'admin@pimos.com',
         ]);
         $admin->assignRole('Administrador');
 

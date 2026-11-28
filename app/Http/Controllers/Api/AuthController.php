@@ -7,9 +7,29 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use OpenApi\Attributes as OA;
 
 class AuthController extends Controller
 {
+    #[OA\Post(
+        path: "/api/v1/login",
+        summary: "Iniciar sesión y obtener token de acceso",
+        tags: ["Auth"],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ["email", "password"],
+                properties: [
+                    new OA\Property(property: "email", type: "string", format: "email", example: "admin@pimos.test"),
+                    new OA\Property(property: "password", type: "string", format: "password", example: "password123")
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: "Autenticación exitosa con token y roles"),
+            new OA\Response(response: 422, description: "Credenciales inválidas o datos incompletos")
+        ]
+    )]
     public function login(Request $request)
     {
         // 1. Validar los datos de entrada
@@ -28,8 +48,8 @@ class AuthController extends Controller
             ]);
         }
 
-        // 4. Crear un token de acceso con Sanctum (puedes asignarle un nombre descriptivo como 'PostmanToken')
-        $token = $user->createToken('PostmanToken')->plainTextToken;
+        // 4. Crear un token de acceso con Sanctum
+        $token = $user->createToken('ApiToken')->plainTextToken;
 
         // 5. Retornar la respuesta en formato JSON con el token y los roles del usuario
         return response()->json([
@@ -38,7 +58,7 @@ class AuthController extends Controller
             'user' => [
                 'name' => $user->name,
                 'email' => $user->email,
-                'roles' => $user->getRoleNames() // Útil para verificar qué rol tiene asignado
+                'roles' => $user->getRoleNames()
             ]
         ], 200);
     }
