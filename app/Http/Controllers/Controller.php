@@ -10,8 +10,8 @@ use OpenApi\Attributes as OA;
     description: "Documentación interactiva de autenticación y gestión del menú (CRUD) con control de acceso basado en roles."
 )]
 #[OA\Server(
-    url: "http://127.0.0.1:8000",
-    description: "Servidor local de desarrollo"
+    url: "http://pimos.wuaze.com",
+    description: "Servidor de producción en InfinityFree"
 )]
 #[OA\SecurityScheme(
     securityScheme: "bearerAuth",
